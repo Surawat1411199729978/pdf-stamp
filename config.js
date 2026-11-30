@@ -7,12 +7,12 @@
  */
 window.STAMP_GH_CONFIG = {
   // Entra ID > App registrations > UNB PDF Stamp > Overview
-  clientId: "REPLACE_WITH_APPLICATION_CLIENT_ID",
+  clientId: "a329b182-2b6f-4c7d-9bfb-696d48da34d1",
   tenantId: "410b700e-bb2a-46d2-b4c0-449aec007d0e", // tenant unboffice.onmicrosoft.com (ค่าเดียวกับที่ใช้ใน itportal)
 
   // ต้องตรงกับ Redirect URI (ประเภท Single-page application) ใน Entra ทุกตัวอักษร
   // เช่น "https://surawat1411199729978.github.io/pdf-stamp/"   (เว้นว่าง = ใช้ URL ของหน้านี้)
-  redirectUri: "",
+  redirectUri: "https://surawat1411199729978.github.io/pdf-stamp/",
 
   // สิทธิ์ Microsoft Graph ที่ขอ (แบบ Delegated) — Files.Read.All ใช้อ่านไฟล์กุญแจที่ถูกแชร์มา
   scopes: ["User.Read", "Files.Read.All"],

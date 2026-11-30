@@ -55,6 +55,7 @@
   // Returns the key text, or {denied:true} when Graph says the user has no access to the file.
   async function fetchKey(token) {
     var kf = cfg.keyFile || {};
+    if (!kf.shareUrl && (placeholder(kf.driveId) || placeholder(kf.itemId))) return { notConfigured: true };
     var itemUrl = kf.shareUrl
       ? cfg.graphBase + "/shares/" + shareId(kf.shareUrl) + "/driveItem"
       : cfg.graphBase + "/drives/" + encodeURIComponent(kf.driveId) + "/items/" + encodeURIComponent(kf.itemId);
@@ -72,7 +73,7 @@
   async function loadProtectedApp() {
     var token = await getToken();
     var k = await fetchKey(token);
-    if (k.denied) return k;
+    if (k.denied || k.notConfigured) return k;
     var both = await Promise.all([fetch("app.enc", { cache: "no-cache" }), fetch("vendor/pdf.worker.min.js")]);
     if (!both[0].ok || !both[1].ok) throw new Error("โหลดไฟล์แอปไม่สำเร็จ");
     var enc = await both[0].json();
@@ -107,6 +108,13 @@
     $("loadingView").textContent = "กำลังตรวจสอบสิทธิ์และโหลดแอป…";
     try {
       var res = await loadProtectedApp();
+      if (res.notConfigured) {
+        show("loginView");
+        setBusy(true);
+        setMsg("เข้าสู่ระบบสำเร็จ (" + account.username + ") แต่ระบบยังไม่ได้ตั้งค่าไฟล์กุญแจของตราและลายเซ็น ผู้ดูแลระบบกำลังตั้งค่า กรุณาลองใหม่ภายหลัง", "info");
+        $("btnSwitch").hidden = false;
+        return;
+      }
       if (res.denied) {
         show("loginView");
         setBusy(false);
