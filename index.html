@@ -50,6 +50,49 @@
     .btn-out:hover { background:#faf8f3; }
     #appFrame { flex:1; width:100%; border:0; background:var(--paper); }
     #loadingView { min-height:100%; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px; }
+    /* ---------- release panel ---------- */
+    .btn-rel { font:inherit; font-size:14px; font-weight:600; padding:7px 14px; border-radius:8px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
+    .btn-rel:hover { filter:brightness(1.1); }
+    .rel-back { position:fixed; inset:0; background:rgba(20,18,10,.45); display:none; align-items:flex-start; justify-content:center; padding:28px 16px; overflow:auto; z-index:50; }
+    .rel-back.show { display:flex; }
+    .rel-panel { width:100%; max-width:860px; background:#fff; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,.25); padding:22px 26px 20px; }
+    .rel-panel h2 { margin:0 0 4px; font-size:20px; color:var(--ink); }
+    .rel-top { display:flex; align-items:flex-start; gap:12px; }
+    .rel-top .grow { flex:1; }
+    .rel-x, .rel-close { border:0; background:none; font-size:22px; line-height:1; cursor:pointer; color:var(--muted); }
+    .rel-intro { margin:0 0 14px; color:var(--muted); font-size:14px; }
+    .rel-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px 22px; }
+    .rel-sec h3 { font-size:15px; margin:0 0 8px; }
+    .rel-sec { min-width:0; }
+    .rel-field { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; font-size:13.5px; color:var(--muted); }
+    .rel-field input, .rel-field textarea { width:100%; min-width:0; box-sizing:border-box; font:inherit; font-size:15px; color:var(--text); padding:8px 10px; border:1px solid #cfc9bc; border-radius:8px; }
+    .rel-row3 { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,.6fr); gap:10px; }
+    .rel-file { display:flex; align-items:center; gap:8px; padding:6px 8px; border:1px solid #eee7da; border-radius:8px; margin-bottom:6px; font-size:14px; }
+    .rel-fname { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rel-size, .rel-count, .rel-mail { color:var(--muted); font-size:12.5px; }
+    .rel-hint { color:var(--muted); font-size:13.5px; margin:4px 0 8px; }
+    .rel-add { display:inline-block; font-size:13.5px; color:var(--ink); cursor:pointer; text-decoration:underline; margin:2px 0 6px; }
+    .rel-add input { display:none; }
+    .rel-dept { border:1px solid #eee7da; border-radius:10px; padding:8px 10px; margin-bottom:8px; }
+    .rel-dept-head { font-weight:700; font-size:14.5px; display:flex; align-items:center; gap:6px; }
+    .rel-member { display:flex; align-items:center; gap:6px; font-size:14px; padding:3px 0 3px 22px; }
+    .rel-member.ph { color:#9a958a; }
+    .rel-opts { display:flex; gap:18px; font-size:14.5px; margin:6px 0; }
+    .rel-target { font-size:13px; color:var(--muted); margin-top:6px; }
+    .rel-target b { color:var(--text); font-weight:600; }
+    .rel-foot { display:flex; align-items:center; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid #eee7da; }
+    .rel-foot .grow { flex:1; font-size:13.5px; color:var(--muted); }
+    .rel-btn { font:inherit; font-size:15px; padding:9px 18px; border-radius:9px; border:1px solid #c9c4b8; background:#fff; cursor:pointer; }
+    .rel-btn.primary { background:var(--ink); color:#fff; border-color:var(--ink); font-weight:700; }
+    .rel-btn:disabled { opacity:.55; cursor:progress; }
+    .rel-msg { margin-top:12px; font-size:14px; line-height:1.55; }
+    .rel-msg.err { color:var(--danger); } .rel-msg.ok { color:#1d6b2f; } .rel-msg.warn { color:#8a5a00; } .rel-msg.info { color:var(--muted); }
+    .rel-link { background:none; border:0; color:var(--ink); text-decoration:underline; font:inherit; cursor:pointer; padding:0; margin-top:6px; }
+    .rel-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px; }
+    .rel-table th, .rel-table td { text-align:left; padding:6px 8px; border-bottom:1px solid #eee7da; vertical-align:top; }
+    .rel-table th { background:#faf8f3; }
+    .rel-err td { color:var(--danger); font-size:12.5px; }
+    @media (max-width:760px) { .rel-grid { grid-template-columns:1fr; } .rel-row3 { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -88,13 +131,62 @@
           <div class="mail"><span id="userEmail"></span> <span class="via" id="userVia"></span></div>
         </div>
       </div>
+      <button class="btn-rel" id="btnRelease" type="button" hidden>ส่งแบบและ BOM ผลิต</button>
       <button class="btn-out" id="btnSignOut" type="button">ออกจากระบบ</button>
     </div>
     <iframe id="appFrame" title="ประทับตราเอกสาร PDF"></iframe>
   </div>
 
+  <div class="rel-back" id="releaseBack" role="dialog" aria-modal="true" aria-labelledby="relTitle">
+    <div class="rel-panel">
+      <div class="rel-top">
+        <div class="grow">
+          <h2 id="relTitle">ส่งแบบและ BOM ผลิต</h2>
+          <p class="rel-intro" id="relIntro"></p>
+        </div>
+        <button class="rel-close" id="relClose" type="button" title="ปิด">×</button>
+      </div>
+      <div class="rel-grid">
+        <div class="rel-sec">
+          <h3>ข้อมูลงาน</h3>
+          <div class="rel-row3">
+            <label class="rel-field">เลขที่งาน/เอกสาร *<input id="relDocNo" placeholder="เช่น CRC2611-0035"></label>
+            <label class="rel-field">ลูกค้า<input id="relCustomer" placeholder="ชื่อลูกค้า"></label>
+            <label class="rel-field">Revision<input id="relRev" placeholder="เช่น A"></label>
+          </div>
+          <h3>ไฟล์แบบ (ประทับตราแล้ว)</h3>
+          <div id="relFiles"></div>
+          <label class="rel-add">+ เพิ่มไฟล์ PDF อื่น<input type="file" id="relPdfInput" accept="application/pdf,.pdf" multiple></label>
+          <h3 style="margin-top:10px">ไฟล์ BOM</h3>
+          <div id="relBomList"></div>
+          <label class="rel-add">+ เลือกไฟล์ BOM (xlsx / csv / pdf)<input type="file" id="relBomInput" accept=".xlsx,.xls,.csv,.pdf" multiple></label>
+          <label class="rel-field" style="margin-top:8px">หมายเหตุถึงผู้รับ<textarea id="relNote" rows="3" placeholder="เช่น ขอเริ่มผลิตภายในวันที่ ..."></textarea></label>
+        </div>
+        <div class="rel-sec">
+          <h3>ผู้รับ (แยกตามฝ่าย)</h3>
+          <div id="relRecipients"></div>
+          <label class="rel-field">เพิ่มผู้รับอื่น (อีเมล คั่นด้วย ,)<input id="relExtra" placeholder="name@unboffice.onmicrosoft.com"></label>
+          <h3>แจ้งผ่าน</h3>
+          <div class="rel-opts">
+            <label><input type="checkbox" id="relMail" checked> อีเมล (Outlook)</label>
+            <label><input type="checkbox" id="relTeams" checked> Teams (แชต 1:1 ถึงแต่ละคน)</label>
+          </div>
+          <div class="rel-target">เก็บไฟล์ที่: <b id="relTarget"></b><br>แชร์เฉพาะผู้รับที่เลือก (ต้องล็อกอินบัญชีบริษัท) — ไม่มีลิงก์สาธารณะ</div>
+        </div>
+      </div>
+      <div class="rel-msg" id="relMsg" role="status" aria-live="polite"></div>
+      <div id="relResult"></div>
+      <div class="rel-foot">
+        <div class="grow" id="relSummary"></div>
+        <button class="rel-btn" id="relCancel" type="button">ปิด</button>
+        <button class="rel-btn primary" id="relSend" type="button">ส่งแบบ</button>
+      </div>
+    </div>
+  </div>
+
   <script src="config.js"></script>
   <script src="vendor/msal-browser.min.js"></script>
   <script src="shell.js"></script>
+  <script src="release.js"></script>
 </body>
 </html>
