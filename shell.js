@@ -53,14 +53,10 @@
   }
 
   // Returns the key text, or {denied:true} when Graph says the user has no access to the file.
-  async function fetchKey(token) {
-    var kf = cfg.keyFile || {};
-    if (!kf.shareUrl && (placeholder(kf.driveId) || placeholder(kf.itemId))) return { notConfigured: true };
-    var itemUrl = kf.shareUrl
-      ? cfg.graphBase + "/shares/" + shareId(kf.shareUrl) + "/driveItem"
-      : cfg.graphBase + "/drives/" + encodeURIComponent(kf.driveId) + "/items/" + encodeURIComponent(kf.itemId);
-    var res = await fetch(itemUrl + "?select=id,name,@microsoft.graph.downloadUrl",
-      { headers: { Authorization: "Bearer " + token } });
+  async function readKeyItem(itemUrl, token, prefer) {
+    var headers = { Authorization: "Bearer " + token };
+    if (prefer) headers.Prefer = prefer;
+    var res = await fetch(itemUrl + "?select=id,name,@microsoft.graph.downloadUrl", { headers: headers });
     if (res.status === 401 || res.status === 403 || res.status === 404) return { denied: true, status: res.status };
     if (!res.ok) throw new Error("Microsoft Graph ตอบกลับ " + res.status);
     var meta = await res.json();
@@ -68,6 +64,27 @@
     var keyRes = dl ? await fetch(dl) : await fetch(itemUrl + "/content", { headers: { Authorization: "Bearer " + token } });
     if (!keyRes.ok) throw new Error("อ่านไฟล์กุญแจไม่สำเร็จ (" + keyRes.status + ")");
     return { key: (await keyRes.text()).trim() };
+  }
+
+  async function fetchKey(token) {
+    var kf = cfg.keyFile || {};
+    var hasShare = !!kf.shareUrl;
+    var hasIds = !placeholder(kf.driveId) && !placeholder(kf.itemId);
+    if (!hasShare && !hasIds && !kf.ownerPath) return { notConfigured: true };
+    var r = { denied: true };
+    if (hasShare) {
+      // "Specific people" sharing link — Graph redeems it for the signed-in user if needed.
+      r = await readKeyItem(cfg.graphBase + "/shares/" + shareId(kf.shareUrl) + "/driveItem", token, "redeemSharingLinkIfNecessary");
+    } else if (hasIds) {
+      r = await readKeyItem(cfg.graphBase + "/drives/" + encodeURIComponent(kf.driveId) + "/items/" + encodeURIComponent(kf.itemId), token);
+    }
+    if (r.denied && kf.ownerPath) {
+      // Fallback for the file owner: the same file in his own OneDrive (others get 404 -> denied).
+      var path = String(kf.ownerPath).split("/").map(encodeURIComponent).join("/");
+      var o = await readKeyItem(cfg.graphBase + "/me/drive/root:/" + path + ":", token);
+      if (!o.denied) { o.viaOwnerPath = true; return o; }
+    }
+    return r;
   }
 
   async function loadProtectedApp() {
@@ -83,6 +100,7 @@
     try {
       plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(enc.iv) }, key, b64ToBytes(enc.ct));
     } catch (e) {
+      if (k.viaOwnerPath) return { denied: true }; // a same-named file in someone else's OneDrive
       throw new Error("กุญแจไม่ตรงกับเวอร์ชันของแอป (ผู้ดูแลระบบ)");
     }
     return { html: new TextDecoder().decode(plain) };

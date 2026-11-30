@@ -21,7 +21,9 @@ window.STAMP_GH_CONFIG = {
   keyFile: {
     driveId: "REPLACE_WITH_DRIVE_ID",
     itemId: "REPLACE_WITH_ITEM_ID",
-    shareUrl: ""   // หรือใส่ลิงก์แชร์แบบ "Specific people" แทน driveId/itemId
+    shareUrl: "https://unboffice-my.sharepoint.com/:t:/g/personal/surawat_unboffice_onmicrosoft_com/IQCQxDSJ-p0_RYe2gKFy4BL9AQjeP-3ZxKH8b2GqQchljO4?e=LX6BYx",   // ลิงก์แชร์แบบ "Specific people" (ใช้ค่านี้ก่อน driveId/itemId)
+    // สำรองสำหรับเจ้าของไฟล์ (Surawat): path ใน OneDrive ของตัวเอง (Documents = root)
+    ownerPath: "stamp-key.txt"
   },
 
   graphBase: "https://graph.microsoft.com/v1.0"
