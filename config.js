@@ -6,7 +6,7 @@
  * ================================================================
  */
 window.STAMP_GH_CONFIG = {
-  // Entra ID > App registrations > UBI PDF Stamp > Overview
+  // Entra ID > App registrations > UNB PDF Stamp > Overview
   clientId: "REPLACE_WITH_APPLICATION_CLIENT_ID",
   tenantId: "410b700e-bb2a-46d2-b4c0-449aec007d0e", // tenant unboffice.onmicrosoft.com (ค่าเดียวกับที่ใช้ใน itportal)
 
