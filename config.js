@@ -26,5 +26,8 @@ window.STAMP_GH_CONFIG = {
     ownerPath: "stamp-key.txt"
   },
 
+  // สิทธิ์เพิ่มสำหรับ "ส่งแบบและ BOM ผลิต" (ขอแยกจากตอนล็อกอิน — ต้องให้ Admin กด consent ก่อน)
+  releaseScopes: ["Files.ReadWrite.All", "Mail.Send", "Chat.Create", "ChatMessage.Send"],
+
   graphBase: "https://graph.microsoft.com/v1.0"
 };

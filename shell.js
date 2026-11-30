@@ -103,7 +103,34 @@
       if (k.viaOwnerPath) return { denied: true }; // a same-named file in someone else's OneDrive
       throw new Error("กุญแจไม่ตรงกับเวอร์ชันของแอป (ผู้ดูแลระบบ)");
     }
-    return { html: new TextDecoder().decode(plain) };
+    var html = new TextDecoder().decode(plain);
+    // Release (ส่งแบบและ BOM ผลิต) settings — recipients list, encrypted with the same key.
+    var releaseConfig = null;
+    try {
+      var rc = await fetch("release-config.enc", { cache: "no-cache" });
+      if (rc.ok) {
+        var renc = await rc.json();
+        var rplain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(renc.iv) }, key, b64ToBytes(renc.ct));
+        releaseConfig = JSON.parse(new TextDecoder().decode(rplain));
+      }
+    } catch (e) { console.warn("release config not loaded", e); }
+    return { html: html, releaseConfig: releaseConfig };
+  }
+
+  // Token for extra Graph scopes (release feature). Never redirects unless interactive === true.
+  async function getTokenFor(scopes, interactive) {
+    var req = { scopes: scopes, account: account };
+    try {
+      return (await msalApp.acquireTokenSilent(req)).accessToken;
+    } catch (e) {
+      if (interactionRequired(e)) {
+        if (interactive) { await msalApp.acquireTokenRedirect(req); return new Promise(function () {}); }
+        var err = new Error("consent_required");
+        err.consentRequired = true;
+        throw err;
+      }
+      throw e;
+    }
   }
 
   function initials(name) {
@@ -146,6 +173,11 @@
       $("userAvatar").textContent = initials(account.name || account.username);
       $("appFrame").srcdoc = res.html;
       show("appView");
+      window.__stampShell = {
+        account: account, config: cfg, releaseConfig: res.releaseConfig,
+        frame: $("appFrame"), getTokenFor: getTokenFor
+      };
+      document.dispatchEvent(new CustomEvent("stampshell:ready"));
     } catch (e) {
       console.error(e);
       show("loginView");
