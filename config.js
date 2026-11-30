@@ -1,0 +1,28 @@
+/*
+ * ===================== ค่าตั้งค่า (CONFIG) =====================
+ * ค่าในไฟล์นี้ "ไม่ใช่ความลับ" — อยู่บน GitHub แบบสาธารณะได้
+ * ความปลอดภัยจริง: กุญแจถอดรหัสอยู่ในไฟล์บน OneDrive/SharePoint ของบริษัท
+ * ที่แชร์ให้เฉพาะคนที่มีชื่อ (= รายชื่อผู้มีสิทธิ์ใช้งาน)
+ * ================================================================
+ */
+window.STAMP_GH_CONFIG = {
+  // Entra ID > App registrations > UBI PDF Stamp > Overview
+  clientId: "REPLACE_WITH_APPLICATION_CLIENT_ID",
+  tenantId: "410b700e-bb2a-46d2-b4c0-449aec007d0e", // tenant unboffice.onmicrosoft.com (ค่าเดียวกับที่ใช้ใน itportal)
+
+  // ต้องตรงกับ Redirect URI (ประเภท Single-page application) ใน Entra ทุกตัวอักษร
+  // เช่น "https://surawat1411199729978.github.io/pdf-stamp/"   (เว้นว่าง = ใช้ URL ของหน้านี้)
+  redirectUri: "",
+
+  // สิทธิ์ Microsoft Graph ที่ขอ (แบบ Delegated) — Files.Read.All ใช้อ่านไฟล์กุญแจที่ถูกแชร์มา
+  scopes: ["User.Read", "Files.Read.All"],
+
+  // ตำแหน่งไฟล์กุญแจ (stamp-key.txt) บน OneDrive/SharePoint — ใส่อย่างใดอย่างหนึ่ง
+  keyFile: {
+    driveId: "REPLACE_WITH_DRIVE_ID",
+    itemId: "REPLACE_WITH_ITEM_ID",
+    shareUrl: ""   // หรือใส่ลิงก์แชร์แบบ "Specific people" แทน driveId/itemId
+  },
+
+  graphBase: "https://graph.microsoft.com/v1.0"
+};

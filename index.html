@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:,">
+  <title>เข้าสู่ระบบ — ประทับตราเอกสาร PDF · Union Belt International</title>
+  <style>
+    :root { --ink:#2b3fa8; --ink-soft:#e8ebf8; --paper:#f3f0e8; --line:#d8d3c8; --text:#1c1c1c; --muted:#5c584f; --danger:#9b1c1c; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; }
+    body { background:var(--paper); color:var(--text);
+      font-family:"Sarabun","Noto Sans Thai","Segoe UI","Noto Sans",system-ui,sans-serif; }
+    [hidden] { display:none !important; }
+
+    /* ---------- login ---------- */
+    #loginView { min-height:100%; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .card { width:100%; max-width:420px; background:#fff; border:1px solid var(--line); border-radius:16px;
+      box-shadow:0 10px 30px rgba(40,36,20,.08); padding:36px 32px 28px; text-align:center; }
+    .seal { width:76px; height:76px; margin:0 auto 14px; border:3px solid var(--ink); border-radius:50%;
+      display:flex; align-items:center; justify-content:center; color:var(--ink); font-weight:800; letter-spacing:.5px; font-size:20px; }
+    h1 { font-size:22px; margin:0 0 6px; }
+    .sub { color:var(--muted); font-size:14.5px; margin:0 0 26px; line-height:1.55; }
+    .btn-idp { width:100%; display:flex; align-items:center; justify-content:center; gap:12px;
+      padding:13px 16px; margin:0 0 12px; font:inherit; font-size:16px; font-weight:600; color:#1f1f1f;
+      background:#fff; border:1px solid #c9c4b8; border-radius:10px; cursor:pointer; transition:background .15s,border-color .15s; }
+    .btn-idp:hover:not(:disabled) { background:#faf8f3; border-color:#a39d90; }
+    .btn-idp:disabled { opacity:.55; cursor:progress; }
+    .btn-idp svg { width:20px; height:20px; flex:none; }
+    .msg { min-height:22px; margin:8px 0 0; font-size:14px; line-height:1.5; }
+    .msg.err { color:var(--danger); }
+    .msg.info { color:var(--muted); }
+    .btn-link { margin-top:6px; background:none; border:0; color:var(--ink); font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
+    .foot { margin-top:22px; padding-top:16px; border-top:1px solid #eee9de; color:var(--muted); font-size:12.5px; line-height:1.6; }
+
+    /* ---------- app ---------- */
+    #appView { height:100%; display:flex; flex-direction:column; }
+    .topbar { flex:none; display:flex; align-items:center; gap:12px; padding:8px 18px; background:#fff; border-bottom:1px solid var(--line); }
+    .topbar .brand { font-weight:700; color:var(--ink); font-size:15px; }
+    .topbar .spacer { flex:1; }
+    .who { display:flex; align-items:center; gap:10px; font-size:14px; }
+    .avatar { width:30px; height:30px; border-radius:50%; background:var(--ink-soft); color:var(--ink);
+      display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; overflow:hidden; }
+    .avatar img { width:100%; height:100%; object-fit:cover; }
+    .who .name { font-weight:600; }
+    .who .mail { color:var(--muted); font-size:12.5px; }
+    .via { font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:1px 8px; }
+    .btn-out { font:inherit; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid #c9c4b8; background:#fff; cursor:pointer; }
+    .btn-out:hover { background:#faf8f3; }
+    #appFrame { flex:1; width:100%; border:0; background:var(--paper); }
+    #loadingView { min-height:100%; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px; }
+  </style>
+</head>
+<body>
+
+  <div id="loadingView">กำลังตรวจสอบการเข้าสู่ระบบ…</div>
+
+  <main id="loginView" hidden>
+    <div class="card">
+      <div class="seal">UBI</div>
+      <h1>ระบบประทับตราเอกสาร PDF</h1>
+      <p class="sub">Union Belt International Co.,Ltd.<br>สำหรับผู้ที่ได้รับอนุญาตเท่านั้น กรุณาเข้าสู่ระบบก่อนใช้งาน</p>
+
+      <button class="btn-idp" id="btnMicrosoft" type="button">
+        <svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+        เข้าสู่ระบบด้วย Microsoft
+      </button>
+
+      <p class="msg" id="loginMsg" role="status" aria-live="polite"></p>
+      <button class="btn-link" id="btnSwitch" type="button" hidden>ออกจากระบบ / เปลี่ยนบัญชี</button>
+
+      <div class="foot">
+        ใช้บัญชี Microsoft 365 ของบริษัท เฉพาะผู้ที่ได้รับสิทธิ์<br>
+        หากเข้าไม่ได้ กรุณาติดต่อผู้ดูแลระบบ
+      </div>
+    </div>
+  </main>
+
+  <div id="appView" hidden>
+    <div class="topbar">
+      <span class="brand">ประทับตราเอกสาร PDF</span>
+      <span class="spacer"></span>
+      <div class="who">
+        <div class="avatar" id="userAvatar"></div>
+        <div>
+          <div class="name" id="userName"></div>
+          <div class="mail"><span id="userEmail"></span> <span class="via" id="userVia"></span></div>
+        </div>
+      </div>
+      <button class="btn-out" id="btnSignOut" type="button">ออกจากระบบ</button>
+    </div>
+    <iframe id="appFrame" title="ประทับตราเอกสาร PDF"></iframe>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="vendor/msal-browser.min.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>
