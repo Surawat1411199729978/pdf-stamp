@@ -48,6 +48,20 @@
     return out;
   }
 
+  function hhmm(iso) {
+    try {
+      var d = new Date(iso);
+      return new Intl.DateTimeFormat("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+    } catch (e) { return ""; }
+  }
+  function showBuild(appBuilt) {
+    var el = $("buildTag");
+    if (!el) return;
+    var v = window.UNB_BUILD || {};
+    el.textContent = (v.label || "v ?") + (appBuilt ? " · แอป " + hhmm(appBuilt) : "");
+    el.hidden = false;
+  }
+
   function isAppleMobile() {
     var ua = navigator.userAgent || "";
     if (/iPad|iPhone|iPod/.test(ua)) return true;
@@ -55,26 +69,53 @@
     return false;
   }
 
-  // Trigger the stamped-PDF download from the parent page (not the srcdoc
-  // iframe). iOS Safari often ignores <a download> inside an iframe and
-  // opens a PDF preview / share sheet instead of saving the file.
-  // Never uses navigator.share.
+  // Download a stamped PDF from the TOP-level page (not the srcdoc iframe).
+  // Called synchronously from the tap handler. Never uses navigator.share / window.open.
+  // iOS: octet-stream makes Safari show its Download prompt instead of a PDF preview.
+  // A visible fallback link (a real tap on <a download>) is shown too, in case iOS
+  // still ignores the scripted click.
+  var dlItems = [];
+  function renderDlBar() {
+    var bar = $("dlBar");
+    if (!bar) return;
+    bar.innerHTML = "";
+    var close = document.createElement("button");
+    close.type = "button"; close.className = "dl-x"; close.textContent = "×"; close.setAttribute("aria-label", "ปิด");
+    close.onclick = function () { bar.hidden = true; };
+    var head = document.createElement("div");
+    head.className = "dl-h"; head.textContent = "ถ้าไฟล์ยังไม่ถูกดาวน์โหลด ให้แตะชื่อไฟล์ด้านล่าง:";
+    bar.appendChild(close); bar.appendChild(head);
+    dlItems.forEach(function (it) {
+      var a = document.createElement("a");
+      a.href = it.url; a.setAttribute("download", it.name); a.textContent = "⬇ " + it.name;
+      bar.appendChild(a);
+    });
+    bar.hidden = false;
+  }
   function downloadBytes(bytes, filename) {
     var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    var name = filename || "download.pdf";
     var isiOS = isAppleMobile();
-    var type = isiOS ? "application/octet-stream" : "application/pdf";
-    var blob = new Blob([u8], { type: type });
+    var blob = new Blob([u8], { type: isiOS ? "application/octet-stream" : "application/pdf" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.setAttribute("download", filename || "download.pdf");
+    a.setAttribute("download", name);
     a.rel = "noopener";
     a.style.display = "none";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, isiOS ? 60000 : 15000);
+    dlItems.push({ url: url, name: name });
+    if (isiOS) renderDlBar();
+    // keep the blob alive: iOS needs time, and the fallback link needs it too
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+      dlItems = dlItems.filter(function (x) { return x.url !== url; });
+      if (!dlItems.length && $("dlBar")) $("dlBar").hidden = true;
+    }, isiOS ? 300000 : 15000);
   }
+
   function shareId(url) {
     var b = btoa(unescape(encodeURIComponent(url))).replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-");
     return "u!" + b;
@@ -119,9 +160,11 @@
     var token = await getToken();
     var k = await fetchKey(token);
     if (k.denied || k.notConfigured) return k;
-    var both = await Promise.all([fetch("app.enc", { cache: "no-cache" }), fetch("vendor/pdf.worker.min.js")]);
+    var bust = "?v=" + Date.now();
+    var both = await Promise.all([fetch("app.enc" + bust, { cache: "no-store" }), fetch("vendor/pdf.worker.min.js" + bust, { cache: "no-store" })]);
     if (!both[0].ok || !both[1].ok) throw new Error("โหลดไฟล์แอปไม่สำเร็จ");
     var enc = await both[0].json();
+    showBuild(enc.built);
     window.__PDFJS_WORKER_SRC = await both[1].text();
     var key = await crypto.subtle.importKey("raw", b64ToBytes(k.key), "AES-GCM", false, ["decrypt"]);
     var plain;
@@ -135,7 +178,7 @@
     // Release (ส่งแบบและ BOM ผลิต) settings — recipients list, encrypted with the same key.
     var releaseConfig = null;
     try {
-      var rc = await fetch("release-config.enc", { cache: "no-cache" });
+      var rc = await fetch("release-config.enc" + bust, { cache: "no-store" });
       if (rc.ok) {
         var renc = await rc.json();
         var rplain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(renc.iv) }, key, b64ToBytes(renc.ct));
@@ -217,6 +260,7 @@
   }
 
   async function main() {
+    showBuild(null);
     if (placeholder(cfg.clientId) || placeholder(cfg.tenantId)) {
       show("loginView");
       setBusy(true);
