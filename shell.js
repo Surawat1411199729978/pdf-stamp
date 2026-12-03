@@ -47,6 +47,34 @@
     for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
     return out;
   }
+
+  function isAppleMobile() {
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+    return false;
+  }
+
+  // Trigger the stamped-PDF download from the parent page (not the srcdoc
+  // iframe). iOS Safari often ignores <a download> inside an iframe and
+  // opens a PDF preview / share sheet instead of saving the file.
+  // Never uses navigator.share.
+  function downloadBytes(bytes, filename) {
+    var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    var isiOS = isAppleMobile();
+    var type = isiOS ? "application/octet-stream" : "application/pdf";
+    var blob = new Blob([u8], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.setAttribute("download", filename || "download.pdf");
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, isiOS ? 60000 : 15000);
+  }
   function shareId(url) {
     var b = btoa(unescape(encodeURIComponent(url))).replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-");
     return "u!" + b;
@@ -175,7 +203,8 @@
       show("appView");
       window.__stampShell = {
         account: account, config: cfg, releaseConfig: res.releaseConfig,
-        frame: $("appFrame"), getTokenFor: getTokenFor
+        frame: $("appFrame"), getTokenFor: getTokenFor,
+        downloadBytes: downloadBytes
       };
       document.dispatchEvent(new CustomEvent("stampshell:ready"));
     } catch (e) {
